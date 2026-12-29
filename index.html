@@ -99,12 +99,15 @@ function imprimirMovimientos(){
  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Historial de movimientos</title><style>body{font:11px Arial;margin:24px}h2{color:#43215f}table{width:100%;border-collapse:collapse}th,td{padding:6px;border-bottom:1px solid #ddd;text-align:left}th{background:#eee}@media print{@page{size:landscape;margin:12mm}}</style></head><body><h2>Historial de movimientos</h2><p>'+esc(el('movResumen').textContent)+'</p><table><thead><tr>'+columnas.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+filas.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><script>
 (function(){
  if(!('ontouchstart' in window)&&!navigator.maxTouchPoints)return;
+ const listenerOptions={passive:false,capture:true};
+ function blockGesture(e){if(e.cancelable)e.preventDefault()}
+ function blockMultiTouch(e){if(e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault()}
  ['gesturestart','gesturechange','gestureend'].forEach(function(type){
-   document.addEventListener(type,function(e){if(e.cancelable)e.preventDefault()},{passive:false});
+   window.addEventListener(type,blockGesture,listenerOptions);
  });
- document.addEventListener('touchmove',function(e){
-   if(e.touches.length>1&&e.cancelable)e.preventDefault();
- },{passive:false});
+ ['touchstart','touchmove'].forEach(function(type){
+   window.addEventListener(type,blockMultiTouch,listenerOptions);
+ });
 })();
 </script>
 </body></html>');w.document.close();w.focus();w.print();
