@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>COOPERATIVA FAMILIAR</title>
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>COOPERATIVA FAMILIAR</title>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -36,6 +36,13 @@
  .layout>.main{flex:1 1 0;height:auto;min-height:0;padding-bottom:22px}
  body>.bottom{position:relative;inset:auto;flex:0 0 auto;z-index:10}
  #toast{bottom:calc(89px + env(safe-area-inset-bottom,0px));z-index:20}
+}
+</style>
+<style id="cf-mobile-zoom">
+@media screen and (pointer:coarse){
+ html,body{touch-action:pan-x pan-y}
+ .layout>.main{touch-action:pan-x pan-y}
+ input,select,textarea{font-size:16px}
 }
 </style>
 </head><body><header><div class="wrap"><div class="brand"><span class="cf-mark" aria-hidden="true">CF</span><div><h1>Cooperativa Familiar</h1><p>Control de préstamos, socios y capital</p></div></div><div class="period" id="rrPeriodo"></div></div></header><div class="layout"><aside><nav id="nav" aria-label="Menú principal"><button type="button" class="navbtn active" data-page="inicio"><span class="ico" aria-hidden="true">⌂</span><span>Inicio</span></button><button type="button" class="navbtn" data-page="clientes"><span class="ico" aria-hidden="true">♟</span><span>Clientes</span></button><button type="button" class="navbtn" data-page="prestamos"><span class="ico" aria-hidden="true">＄</span><span>Préstamos</span></button><button type="button" class="navbtn" data-page="pagos"><span class="ico" aria-hidden="true">▤</span><span>Pagos</span></button><button type="button" class="navbtn" data-page="aportes"><span class="ico" aria-hidden="true">⇄</span><span>Aportes y retiros</span></button><button type="button" class="navbtn" data-page="socios"><span class="ico" aria-hidden="true">♟</span><span>Socios</span></button><button type="button" class="navbtn" data-page="utilidades"><span class="ico" aria-hidden="true">▥</span><span>Utilidades</span></button><button type="button" class="navbtn" data-page="caja"><span class="ico" aria-hidden="true">▣</span><span>Caja</span></button><button type="button" class="navbtn" data-page="conciliacion" onclick="cargarConciliacion()"><span class="ico" aria-hidden="true">⚖</span><span>Conciliación</span></button><button type="button" class="navbtn" data-page="movimientos"><span class="ico" aria-hidden="true">☷</span><span>Movimientos</span></button><button type="button" class="navbtn" data-page="informes"><span class="ico" aria-hidden="true">▧</span><span>Informes</span></button><button type="button" class="navbtn" data-page="config"><span class="ico" aria-hidden="true">⚙</span><span>Ajustes</span></button></nav><div class="side-note">Cooperativa Familiar<br>Gestión de la cooperativa</div></aside><main class="wrap main">
@@ -89,7 +96,18 @@ function imprimirMovimientos(){
  const w=window.open('','_blank');if(!w){aviso('Permita ventanas emergentes');return}
  const columnas=['Fecha y hora','Persona','Operación','Entrada','Salida','Capital','Interés','Observación'];
  const filas=movimientosFiltrados.map(m=>[m.fechaHora,m.persona,m.tipo,usd(m.entrada),usd(m.salida),usd(m.capital),usd(m.interes),m.observacion]);
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Historial de movimientos</title><style>body{font:11px Arial;margin:24px}h2{color:#43215f}table{width:100%;border-collapse:collapse}th,td{padding:6px;border-bottom:1px solid #ddd;text-align:left}th{background:#eee}@media print{@page{size:landscape;margin:12mm}}</style></head><body><h2>Historial de movimientos</h2><p>'+esc(el('movResumen').textContent)+'</p><table><thead><tr>'+columnas.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+filas.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>');w.document.close();w.focus();w.print();
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Historial de movimientos</title><style>body{font:11px Arial;margin:24px}h2{color:#43215f}table{width:100%;border-collapse:collapse}th,td{padding:6px;border-bottom:1px solid #ddd;text-align:left}th{background:#eee}@media print{@page{size:landscape;margin:12mm}}</style></head><body><h2>Historial de movimientos</h2><p>'+esc(el('movResumen').textContent)+'</p><table><thead><tr>'+columnas.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+filas.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><script>
+(function(){
+ if(!('ontouchstart' in window)&&!navigator.maxTouchPoints)return;
+ ['gesturestart','gesturechange','gestureend'].forEach(function(type){
+   document.addEventListener(type,function(e){if(e.cancelable)e.preventDefault()},{passive:false});
+ });
+ document.addEventListener('touchmove',function(e){
+   if(e.touches.length>1&&e.cancelable)e.preventDefault();
+ },{passive:false});
+})();
+</script>
+</body></html>');w.document.close();w.focus();w.print();
 }
 function pintarUtilidades(rows){tabla('tablaUtilidades',['Socio','Ganadas','Retiradas','Reinvertidas','Disponibles'],rows.map(r=>[r.nombre,usd(r.ganadas),usd(r.retiradas),usd(r.reinvertidas),usd(r.disponibles)]));let sel=el('socioUtilidad');sel.replaceChildren();rows.filter(r=>r.nombre.toLowerCase()!=='capital cooperativa').forEach(r=>{let o=document.createElement('option');o.value=r.id;o.textContent=r.nombre;sel.appendChild(o)})}
 function guardarUtilidad(){const id=el('socioUtilidad').value,tipo=el('tipoUtilidad').value,m=el('montoUtilidad').value;if(!id||Number(m)<=0){aviso('Seleccione socio y monto');return}if(!confirm('¿Confirmar operación de '+usd(m)+'?'))return;servidor('movimientoUtilidad',[id,tipo,m],()=>{el('montoUtilidad').value='';cargar()})}
